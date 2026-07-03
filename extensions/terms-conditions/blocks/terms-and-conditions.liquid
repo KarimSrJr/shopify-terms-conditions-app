@@ -1,0 +1,49 @@
+{%- liquid
+  assign block_id = block.id | replace: '_', ''
+  assign settings = shop.metafields.app.settings.value
+  assign required = true
+  if settings
+    assign required = settings.required
+  endif
+
+  assign agreement_text = settings.agreementText | default: 'I agree to the'
+  assign link_text = settings.linkText | default: 'Terms & Conditions'
+  assign link_url = settings.linkUrl | default: '/policies/terms-of-service'
+  assign error_message = settings.errorMessage | default: 'Please agree to the terms to continue.'
+-%}
+<div
+  class="terms-and-conditions-block"
+  data-terms-block
+  data-context="{{ template.name }}"
+  data-required="{{ required }}"
+  {{ block.shopify_attributes }}
+>
+  <label class="terms-and-conditions-block__label" for="TermsAndConditions-{{ block_id }}">
+    <input
+      type="checkbox"
+      id="TermsAndConditions-{{ block_id }}"
+      class="terms-and-conditions-block__checkbox"
+      data-terms-checkbox
+      {% if required %}required{% endif %}
+    >
+    <span>
+      {{ agreement_text }}
+      {%- if link_url != blank %}
+        <a href="{{ link_url }}" target="_blank" rel="noopener">{{ link_text }}</a>
+      {%- else %}
+        {{ link_text }}
+      {%- endif %}
+    </span>
+  </label>
+  <p class="terms-and-conditions-block__error" data-terms-error hidden>{{ error_message }}</p>
+</div>
+
+{{ 'terms-and-conditions.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'terms-and-conditions.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "t:name",
+  "target": "section"
+}
+{% endschema %}
