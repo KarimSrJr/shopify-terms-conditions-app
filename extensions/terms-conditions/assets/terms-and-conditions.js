@@ -26,43 +26,89 @@
     }
   }
 
-  function initBlock(block) {
-    if (block.__termsAndConditionsBound) return;
-    block.__termsAndConditionsBound = true;
+  function buildBlock(config) {
+    var wrapper = document.createElement('div');
+    wrapper.className = 'terms-and-conditions-block';
 
-    var checkbox = block.querySelector('[data-terms-checkbox]');
-    var errorEl = block.querySelector('[data-terms-error]');
-    if (!checkbox || block.dataset.required !== 'true') return;
+    var label = document.createElement('label');
+    label.className = 'terms-and-conditions-block__label';
 
-    var controls = block.dataset.context === 'cart' ? findCartControls() : findAddToCartControls();
-    if (!controls) return;
+    var checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'terms-and-conditions-block__checkbox';
+    if (config.required) checkbox.required = true;
+
+    var span = document.createElement('span');
+    span.appendChild(document.createTextNode(config.agreementText + ' '));
+    if (config.linkUrl) {
+      var link = document.createElement('a');
+      link.href = config.linkUrl;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = config.linkText;
+      span.appendChild(link);
+    } else {
+      span.appendChild(document.createTextNode(config.linkText));
+    }
+
+    label.appendChild(checkbox);
+    label.appendChild(span);
+
+    var error = document.createElement('p');
+    error.className = 'terms-and-conditions-block__error';
+    error.hidden = true;
+    error.textContent = config.errorMessage;
+
+    wrapper.appendChild(label);
+    wrapper.appendChild(error);
+
+    return { wrapper: wrapper, checkbox: checkbox, error: error };
+  }
+
+  function init() {
+    var configEl = document.getElementById('terms-and-conditions-config');
+    if (!configEl || configEl.__termsAndConditionsBound) return;
+    configEl.__termsAndConditionsBound = true;
+
+    var config = {
+      context: configEl.dataset.context,
+      required: configEl.dataset.required === 'true',
+      agreementText: configEl.dataset.agreementText,
+      linkText: configEl.dataset.linkText,
+      linkUrl: configEl.dataset.linkUrl,
+      errorMessage: configEl.dataset.errorMessage
+    };
+
+    var controls = config.context === 'cart' ? findCartControls() : findAddToCartControls();
+    if (!controls || !controls.submit) return;
+
+    var built = buildBlock(config);
+    controls.submit.insertAdjacentElement('beforebegin', built.wrapper);
+
+    if (!config.required) return;
 
     function sync() {
-      var checked = checkbox.checked;
+      var checked = built.checkbox.checked;
       setBlocked(controls.submit, !checked);
       if (controls.dynamicCheckout) {
         controls.dynamicCheckout.classList.toggle('terms-and-conditions-block--overlay', !checked);
       }
-      if (checked && errorEl) errorEl.hidden = true;
+      if (checked) built.error.hidden = true;
     }
 
-    checkbox.addEventListener('change', sync);
+    built.checkbox.addEventListener('change', sync);
     sync();
 
-    var form = controls.submit ? controls.submit.closest('form') : null;
+    var form = controls.submit.closest('form');
     if (form) {
       form.addEventListener('submit', function (event) {
-        if (!checkbox.checked) {
+        if (!built.checkbox.checked) {
           event.preventDefault();
-          if (errorEl) errorEl.hidden = false;
-          checkbox.focus();
+          built.error.hidden = false;
+          built.checkbox.focus();
         }
       });
     }
-  }
-
-  function init() {
-    document.querySelectorAll('[data-terms-block]').forEach(initBlock);
   }
 
   document.addEventListener('DOMContentLoaded', init);
