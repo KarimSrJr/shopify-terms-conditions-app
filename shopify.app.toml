@@ -1,7 +1,8 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "95918ed61974d42a1796ff475600fe89"
-name = "terms-and-conditions"
+name = "Termsly 2.0"
+handle = "termsly-2"
 application_url = "https://example.com"
 embedded = true
 
@@ -19,9 +20,13 @@ api_version = "2026-10"
   uri = "/webhooks/app/scopes_update"
   topics = [ "app/scopes_update" ]
 
+  [[webhooks.subscriptions]]
+  uri = "/webhooks/app/orders_create"
+  topics = [ "orders/create" ]
+
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products"
+scopes = "write_products,read_orders,write_orders"
 
 [auth]
 redirect_urls = [ "https://example.com/auth/callback" ]
@@ -34,3 +39,11 @@ type = "json"
   [shop.metafields.app.settings.access]
   admin = "merchant_read_write"
   storefront = "public_read"
+
+[order.metafields.app.terms_acceptance]
+name = "Terms Acceptance"
+description = "Whether and when the customer accepted the Terms & Conditions"
+type = "json"
+
+  [order.metafields.app.terms_acceptance.access]
+  admin = "merchant_read_write"

@@ -1,156 +1,122 @@
-# Shopify App Template - Extension Only
+# Termsly 2.0
 
-This is a template for building a [Shopify app](https://shopify.dev/docs/apps/getting-started) using [Preact](https://preactjs.com/) and [Vite](https://vite.dev/). It uses Shopify's [Direct API access](https://shopify.dev/docs/api/app-home#direct-api-access) and [App Bridge](https://shopify.dev/docs/api/app-bridge) to make authenticated calls to the Shopify Admin API directly from the browser — no server required.
+Termsly is a Shopify app that lets merchants add a **Terms and Conditions
+agreement** (for example, _"I agree to the Terms and Conditions"_) to their
+storefront and require customers to accept it before adding to cart or checking
+out.
 
-Rather than cloning this repo, follow the [Quick Start steps](#quick-start) below.
+It ships with both a **theme app extension** (app embed + app block) and a full
+**Polaris admin dashboard**, so non-technical merchants can configure everything
+without touching code.
+
+## Features
+
+### Storefront (theme app extension)
+
+- **App embed** — one toggle turns the agreement on across the store.
+- **App block** — merchants drop a "Terms & Conditions" block into any Online
+  Store 2.0 section (product info, cart, etc.) from the theme editor.
+- **Placements** — above/below the checkout button, above/below Add to cart,
+  inside the cart drawer, as a floating **popup before checkout**, or exactly
+  where the block is placed.
+- **Display modes** — checkbox, inline text, button confirmation, or popup.
+- **Enforcement** — Add to cart / Checkout stay blocked until the customer
+  accepts, with a clear error message. The checkout button is never broken.
+- **Session memory** — remembers acceptance for the session; the popup can show
+  once per session or on every checkout attempt.
+- **Design** — style presets (Minimal, Modern, Boxed, Soft rounded, Compact,
+  Full width, Popup card) plus full control of colors, fonts, spacing, radius,
+  alignment, and layout. Fully responsive on mobile and desktop.
+- **Translations** — English, French, Spanish, German, Italian, Portuguese,
+  Arabic, and custom languages, with automatic storefront-locale detection.
+- **Advanced rules** — show/hide by product, collection, country, login state,
+  cart value, or cart contents.
+
+### Admin dashboard (Shopify Polaris)
+
+A clean, card-based dashboard with an onboarding setup guide and live preview:
+
+| Page | Purpose |
+| --- | --- |
+| **Dashboard** | Active/inactive status, enabled locations, quick-setup cards, onboarding wizard |
+| **Display** | Choose where the agreement appears + enforcement |
+| **Text & content** | Agreement text, links (terms/privacy/refund), error message |
+| **Design** | Style presets, colors, typography, spacing, live preview |
+| **Placement** | Fine control of insertion position |
+| **Popup** | Popup title, message, buttons, scroll-to-accept, session behavior |
+| **Advanced rules** | Conditional display rules |
+| **Translations** | Per-language content + auto-detect |
+| **Activity log** | Recorded customer acceptances |
+| **Help** | Step-by-step setup and testing guide |
+
+## Data model
+
+- **Settings** are stored in a single JSON shop metafield (`app:settings`) so
+  the storefront reads them directly — fast, no extra requests. Includes app
+  status, display locations, content, design, popup, validation, advanced rules,
+  translations, and created/updated timestamps. See
+  [`app/models/settings.ts`](app/models/settings.ts).
+- **Acceptance log** is stored in a Prisma `AcceptanceLog` table (shop, customer
+  id, cart token, order id, accepted status, agreement text, terms URL,
+  timestamp, page, product ids). See [`prisma/schema.prisma`](prisma/schema.prisma).
+
+### How acceptance is recorded
+
+When a customer accepts, the storefront writes `_terms_*` **cart attributes**
+via `/cart/update.js`. These flow through to the order, and the
+[`orders/create` webhook](app/routes/webhooks.app.orders_create.tsx) reads them
+back to (1) log the acceptance in the database and (2) write an order metafield
+(`app:terms_acceptance`) visible in the Shopify admin.
+
+## Tech stack
+
+- Shopify Remix / React Router 7 app template
+- Shopify Admin GraphQL API + App Bridge
+- Polaris **web components** for the admin UI
+- Theme app extension (app embed + app block) with vanilla-JS storefront engine
+- Prisma (SQLite) session + acceptance storage
 
 ## Quick start
 
 ### Prerequisites
 
-Before you begin, you'll need to [download and install the Shopify CLI](https://shopify.dev/docs/apps/tools/cli/getting-started) if you haven't already.
+[Download and install the Shopify CLI](https://shopify.dev/docs/apps/tools/cli/getting-started).
 
-### Setup
+### Local development
 
 ```shell
-shopify app init --template=https://github.com/Shopify/shopify-app-template-extension-only
+npm install
+npm run dev
 ```
 
-### Local Development
+Press `P` to open the app URL. Install it on a development store, enable the
+**Termsly** app embed in the theme editor, and configure the rest from the
+dashboard.
+
+### Build & checks
 
 ```shell
-shopify app dev
-```
-
-Press P to open the URL to your app. Once you click install, you can start development.
-
-Local development is powered by [Shopify CLI](https://shopify.dev/docs/apps/build/cli-for-apps/test-apps-locally). It logs into your account, connects to an app, provides environment variables, updates remote config, creates a tunnel and provides commands to generate extensions.
-
-## How it works
-
-### Authentication
-
-This template uses [Shopify managed installation](https://shopify.dev/docs/apps/build/authentication-authorization/app-installation). Shopify handles the OAuth flow and app installation automatically. Once installed, the app is fully embedded in the Shopify Admin.
-
-### Querying data
-
-This template uses [Direct API access](https://shopify.dev/docs/api/app-home#direct-api-access) — the Shopify Admin API is called directly from the browser using App Bridge. No server-side code is needed.
-
-This template comes pre-configured with examples of querying data using GraphQL with direct API access, and using [metaobjects](https://shopify.dev/docs/apps/custom-data/metaobjects) to store and retrieve structured app data — see [/shared/models/faq.ts](./shared/models/faq.ts).
-
-### App Bridge
-
-[App Bridge](https://shopify.dev/docs/api/app-bridge) is loaded automatically in embedded apps.
-
-### Polaris Web Components
-
-This template uses [Polaris Web Components](https://shopify.dev/docs/api/app-home/web-components) — the native custom element version of Polaris that works in any framework (including Preact). No additional package installation is required as they are provided automatically in the Shopify Admin iframe.
-
-## GraphQL Codegen
-
-This template is pre-configured with [GraphQL Codegen](https://the-guild.dev/graphql/codegen) to generate TypeScript types from your GraphQL queries.
-
-To regenerate types after updating queries:
-
-```shell
-npm run codegen
-```
-
-To watch for changes:
-
-```shell
-npm run codegen:watch
-```
-
-## Build
-
-Build the app by running:
-
-Using npm:
-
-```shell
+npm run typecheck
+npm run lint
 npm run build
 ```
 
-Using yarn:
+## Project layout
 
-```shell
-yarn build
 ```
-
-Using pnpm:
-
-```shell
-pnpm run build
+app/
+  models/
+    settings.ts            # client-safe types, defaults, helpers
+    settings.server.ts     # shop-metafield persistence
+    acceptance.server.ts   # acceptance log + order metafield
+  lib/                     # shared hooks, actions, theme + preset helpers
+  components/AgreementPreview.tsx
+  routes/app.*.tsx         # dashboard pages
+  routes/webhooks.app.orders_create.tsx
+extensions/terms-conditions/
+  blocks/embed.liquid      # app embed
+  blocks/terms-agree.liquid# app block
+  assets/termsly.js        # storefront engine
+  assets/termsly.css       # storefront styles + presets
+prisma/                    # schema + migrations
 ```
-
-## Shopify Dev MCP
-
-This template is configured with the Shopify Dev MCP. This instructs [Cursor](https://cursor.com/), [GitHub Copilot](https://github.com/features/copilot), [Claude Code](https://claude.com/product/claude-code), and [Google Gemini CLI](https://github.com/google-gemini/gemini-cli) to use the Shopify Dev MCP.
-
-For more information on the Shopify Dev MCP please read [the documentation](https://shopify.dev/docs/apps/build/devmcp).
-
-## Metafields and Metaobjects
-
-This template uses [metaobjects](https://shopify.dev/docs/apps/custom-data/metaobjects) and [metafields](https://shopify.dev/docs/apps/custom-data/metafields) to store structured app data without a custom database.
-
-### Metaobject: FAQ
-
-The template defines a `faq` metaobject type for storing FAQ entries. Each FAQ has a question, answer, a flag to control visibility on the FAQ page, and optional product associations.
-
-Defined in `shopify.app.toml`:
-
-```toml
-[metaobjects.app.faq]
-name = "FAQ"
-
-[metaobjects.app.faq.fields.question]
-name = "Question"
-type = "single_line_text_field"
-required = true
-
-[metaobjects.app.faq.fields.answer]
-name = "Answer"
-type = "multi_line_text_field"
-required = true
-
-[metaobjects.app.faq.fields.show_on_faq_page]
-name = "Show on FAQ page"
-type = "boolean"
-
-[metaobjects.app.faq.fields.products]
-name = "Products"
-type = "list.product_reference"
-```
-
-### Metafield: Product FAQ
-
-A metafield definition links individual products to a FAQ metaobject entry, allowing merchants to associate a FAQ with specific products.
-
-```toml
-[product.metafields.app.faq]
-name = "FAQ"
-description = "FAQ for this product"
-type = "metaobject_reference<$app:faq>"
-access.admin = "merchant_read_write"
-```
-
-These definitions are automatically synced to Shopify when you run `shopify app dev` or `shopify app deploy`. See [/shared/models/faq.ts](./shared/models/faq.ts) for the client-side model that reads and writes these metaobjects via the Admin GraphQL API.
-
-## Resources
-
-Preact & Vite:
-
-- [Preact docs](https://preactjs.com/guide/v10/getting-started)
-- [Vite docs](https://vite.dev/)
-
-Shopify:
-
-- [Intro to Shopify apps](https://shopify.dev/docs/apps/getting-started)
-- [Direct API access](https://shopify.dev/docs/api/app-home#direct-api-access)
-- [Shopify CLI](https://shopify.dev/docs/apps/tools/cli)
-- [App Bridge](https://shopify.dev/docs/api/app-bridge)
-- [Polaris Web Components](https://shopify.dev/docs/api/app-home/web-components)
-- [Metaobjects](https://shopify.dev/docs/apps/custom-data/metaobjects)
-- [App extensions](https://shopify.dev/docs/apps/app-extensions/list)
-- [Shopify Functions](https://shopify.dev/docs/api/functions)

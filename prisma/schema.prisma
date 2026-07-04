@@ -32,3 +32,23 @@ model Session {
   refreshToken        String?
   refreshTokenExpires DateTime?
 }
+
+/// Records each time a customer accepts the Terms & Conditions. Populated by
+/// the orders/create webhook from cart note attributes set on the storefront.
+model AcceptanceLog {
+  id            String   @id @default(cuid())
+  shop          String
+  customerId    String?
+  cartToken     String?
+  orderId       String?
+  orderName     String?
+  accepted      Boolean  @default(true)
+  agreementText String?
+  termsUrl      String?
+  page          String?
+  productIds    String?
+  acceptedAt    DateTime @default(now())
+
+  @@index([shop])
+  @@index([shop, acceptedAt])
+}

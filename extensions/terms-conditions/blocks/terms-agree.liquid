@@ -1,0 +1,253 @@
+{%- comment -%}
+  Termsly 2.0 — App block.
+  Merchants add this block directly inside any Online Store 2.0 section that
+  supports app blocks (product information, cart, etc.) from the theme editor.
+  It is self-contained: its settings override the shop defaults for this
+  instance, and it loads the engine so it works even without the app embed.
+{%- endcomment -%}
+
+{%- liquid
+  assign link_url = block.settings.link_url
+  if link_url == blank
+    assign link_url = '/policies/terms-of-service'
+  endif
+-%}
+
+{%- capture termsly_config -%}
+{
+  "enabled": {{ block.settings.enabled | json }},
+  "required": {{ block.settings.required | json }},
+  "displayMode": {{ block.settings.display_mode | json }},
+  "placement": {{ block.settings.position | json }},
+  "content": {
+    "agreementText": {{ block.settings.agreement_text | json }},
+    "linkText": {{ block.settings.link_text | json }},
+    "linkUrl": {{ link_url | json }},
+    "extraMessage": {{ block.settings.extra_message | json }},
+    "errorMessage": {{ block.settings.error_message | json }}
+  },
+  "design": {
+    "preset": {{ block.settings.preset | json }},
+    "fontSize": {{ block.settings.font_size | json }},
+    "fontWeight": {{ block.settings.font_weight | json }},
+    "textColor": {{ block.settings.text_color | json }},
+    "linkColor": {{ block.settings.link_color | json }},
+    "checkboxColor": {{ block.settings.checkbox_color | json }},
+    "backgroundColor": {{ block.settings.background_color | json }},
+    "borderColor": {{ block.settings.border_color | json }},
+    "borderRadius": {{ block.settings.border_radius | json }},
+    "padding": {{ block.settings.padding | json }},
+    "margin": {{ block.settings.margin | json }},
+    "alignment": {{ block.settings.alignment | json }},
+    "fullWidth": {{ block.settings.full_width | json }}
+  }
+}
+{%- endcapture -%}
+
+<div
+  class="termsly-mount"
+  data-config="{{ termsly_config | escape }}"
+  {{ block.shopify_attributes }}
+></div>
+
+{{ 'termsly.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'termsly.js' | asset_url }}" defer="defer"></script>
+
+{% schema %}
+{
+  "name": "Terms & Conditions",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Agreement"
+    },
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Enable agreement",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "required",
+      "label": "Require acceptance before purchase",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "display_mode",
+      "label": "Display as",
+      "options": [
+        { "value": "checkbox", "label": "Checkbox" },
+        { "value": "inline", "label": "Inline text" },
+        { "value": "button", "label": "Button confirmation" },
+        { "value": "popup", "label": "Popup" }
+      ],
+      "default": "checkbox"
+    },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Position",
+      "options": [
+        { "value": "above_checkout", "label": "Above checkout button" },
+        { "value": "below_checkout", "label": "Below checkout button" },
+        { "value": "above_add_to_cart", "label": "Above add to cart" },
+        { "value": "below_add_to_cart", "label": "Below add to cart" },
+        { "value": "manual", "label": "Exactly where placed" }
+      ],
+      "default": "manual"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "agreement_text",
+      "label": "Agreement text",
+      "default": "I agree to the"
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "Link text",
+      "default": "Terms and Conditions"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Terms & Conditions page"
+    },
+    {
+      "type": "text",
+      "id": "extra_message",
+      "label": "Extra message"
+    },
+    {
+      "type": "text",
+      "id": "error_message",
+      "label": "Error message",
+      "default": "Please agree to the Terms and Conditions before continuing."
+    },
+    {
+      "type": "header",
+      "content": "Design"
+    },
+    {
+      "type": "select",
+      "id": "preset",
+      "label": "Style preset",
+      "options": [
+        { "value": "minimal", "label": "Minimal" },
+        { "value": "modern", "label": "Modern" },
+        { "value": "boxed", "label": "Boxed" },
+        { "value": "soft", "label": "Soft rounded" },
+        { "value": "compact", "label": "Compact" },
+        { "value": "full_width", "label": "Full width" }
+      ],
+      "default": "modern"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Text size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        { "value": "300", "label": "Light" },
+        { "value": "400", "label": "Regular" },
+        { "value": "500", "label": "Medium" },
+        { "value": "600", "label": "Semibold" },
+        { "value": "700", "label": "Bold" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link color",
+      "default": "#2c6ecb"
+    },
+    {
+      "type": "color",
+      "id": "checkbox_color",
+      "label": "Checkbox color",
+      "default": "#2c6ecb"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#e1e3e5"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "margin",
+      "label": "Vertical spacing",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "Full width",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

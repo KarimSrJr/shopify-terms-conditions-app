@@ -1,0 +1,223 @@
+/* Termsly 2.0 storefront styles. All values are driven by CSS variables set by
+ * termsly.js from the merchant's design settings, so presets stay editable. */
+
+.termsly-block {
+  --termsly-font-size: 14px;
+  --termsly-font-weight: 400;
+  --termsly-text-color: #1a1a1a;
+  --termsly-link-color: #2c6ecb;
+  --termsly-checkbox-color: #2c6ecb;
+  --termsly-bg: #ffffff;
+  --termsly-border-color: #e1e3e5;
+  --termsly-radius: 8px;
+  --termsly-padding: 12px;
+  --termsly-margin: 12px;
+  --termsly-align: left;
+
+  box-sizing: border-box;
+  width: 100%;
+  margin: var(--termsly-margin) 0;
+  padding: var(--termsly-padding);
+  background: var(--termsly-bg);
+  border: 1px solid var(--termsly-border-color);
+  border-radius: var(--termsly-radius);
+  color: var(--termsly-text-color);
+  font-size: var(--termsly-font-size);
+  font-weight: var(--termsly-font-weight);
+  line-height: 1.4;
+  text-align: var(--termsly-align);
+}
+
+.termsly-block.termsly--compact {
+  width: auto;
+  display: inline-block;
+}
+
+/* Presets */
+.termsly-block[data-preset="minimal"] {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+}
+.termsly-block[data-preset="boxed"] {
+  border-width: 2px;
+}
+.termsly-block[data-preset="soft"] {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.termsly-block[data-preset="compact"] {
+  font-size: 13px;
+}
+
+.termsly-block__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5em;
+  cursor: pointer;
+}
+.termsly-block[data-preset]:not(.termsly-block--inline) {
+  justify-content: var(--termsly-align);
+}
+
+.termsly-block__checkbox {
+  margin-top: 0.2em;
+  flex-shrink: 0;
+  accent-color: var(--termsly-checkbox-color);
+  width: 1.05em;
+  height: 1.05em;
+  cursor: pointer;
+}
+
+.termsly-block__link {
+  color: var(--termsly-link-color);
+  text-decoration: underline;
+}
+
+.termsly-block__extra {
+  margin-top: 0.4em;
+  opacity: 0.75;
+  font-size: 0.9em;
+}
+
+.termsly-block__error {
+  color: #d82c0d;
+  font-size: 0.9em;
+  margin: 0.4em 0 0;
+  font-weight: 500;
+}
+
+/* Dynamic checkout buttons overlay when blocked. */
+.termsly--overlay {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.45;
+}
+.termsly--blocked {
+  cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------- popup */
+
+.termsly-popup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: termsly-fade 0.15s ease-out;
+}
+
+@keyframes termsly-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.termsly-popup {
+  --termsly-bg: #ffffff;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 420px;
+  max-height: 85vh;
+  overflow: auto;
+  background: var(--termsly-bg, #fff);
+  color: var(--termsly-text-color, #1a1a1a);
+  border-radius: var(--termsly-radius, 12px);
+  padding: 24px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  font-size: var(--termsly-font-size, 14px);
+}
+
+.termsly-popup__title {
+  margin: 0 0 8px;
+  font-size: 1.35em;
+  font-weight: 600;
+}
+
+.termsly-popup__message {
+  margin: 0 0 16px;
+  opacity: 0.85;
+}
+
+.termsly-popup__message--scroll {
+  max-height: 160px;
+  overflow-y: auto;
+  border: 1px solid var(--termsly-border-color, #e1e3e5);
+  border-radius: 6px;
+  padding: 10px;
+}
+
+.termsly-popup .termsly-block {
+  border: none;
+  padding: 0;
+  margin: 0 0 8px;
+  background: transparent;
+}
+
+.termsly-popup__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.termsly-popup__accept {
+  background: var(--termsly-checkbox-color, #2c6ecb);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-size: 1em;
+  cursor: pointer;
+}
+.termsly-popup__accept:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.termsly-popup__decline {
+  background: transparent;
+  color: var(--termsly-text-color, #1a1a1a);
+  border: 1px solid var(--termsly-border-color, #e1e3e5);
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-size: 1em;
+  cursor: pointer;
+}
+
+.termsly-popup__close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+}
+
+/* --------------------------------------------------------------- mobile */
+
+@media (max-width: 600px) {
+  .termsly-block {
+    font-size: calc(var(--termsly-font-size) * 0.95);
+  }
+  .termsly-popup {
+    padding: 18px;
+  }
+  .termsly-popup__actions {
+    flex-direction: column;
+  }
+  .termsly-popup__accept,
+  .termsly-popup__decline {
+    width: 100%;
+  }
+}

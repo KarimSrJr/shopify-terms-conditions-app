@@ -1,20 +1,13 @@
 import type { AdminApiContext } from "@shopify/shopify-app-react-router/server";
+import {
+  DEFAULT_SETTINGS,
+  mergeSettings,
+  type TermsSettings,
+} from "./settings";
 
-export type TermsSettings = {
-  required: boolean;
-  agreementText: string;
-  linkText: string;
-  linkUrl: string;
-  errorMessage: string;
-};
-
-export const DEFAULT_SETTINGS: TermsSettings = {
-  required: true,
-  agreementText: "I agree to the",
-  linkText: "Terms & Conditions",
-  linkUrl: "/policies/terms-of-service",
-  errorMessage: "Please agree to the terms to continue.",
-};
+// Re-export the client-safe types, defaults, and helpers so existing server
+// imports from this module keep working.
+export * from "./settings";
 
 const METAFIELD_NAMESPACE = "$app";
 const METAFIELD_KEY = "settings";
@@ -37,7 +30,7 @@ export async function getSettings(
   if (!raw) return DEFAULT_SETTINGS;
 
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    return mergeSettings(JSON.parse(raw));
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -45,8 +38,20 @@ export async function getSettings(
 
 export async function saveSettings(
   admin: AdminApiContext,
-  settings: TermsSettings,
-): Promise<{ userErrors: { field?: string[] | null; message: string }[] }> {
+  incoming: Partial<TermsSettings>,
+): Promise<{
+  settings: TermsSettings;
+  userErrors: { field?: string[] | null; message: string }[];
+}> {
+  const existing = await getSettings(admin);
+  const now = new Date().toISOString();
+  const settings = mergeSettings({
+    ...existing,
+    ...incoming,
+    createdAt: existing.createdAt || now,
+    updatedAt: now,
+  });
+
   const shopResponse = await admin.graphql(`#graphql
     query GetShopId {
       shop {
@@ -84,5 +89,5 @@ export async function saveSettings(
     },
   );
   const { data } = await response.json();
-  return { userErrors: data?.metafieldsSet?.userErrors ?? [] };
+  return { settings, userErrors: data?.metafieldsSet?.userErrors ?? [] };
 }
